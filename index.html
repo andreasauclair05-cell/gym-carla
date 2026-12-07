@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Carla</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ff5a4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Carla">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida y directa, como una entrenadora que te acompaña; frases cortas.
+   IDEA: una goma elástica: la app se estira de "hoy" a "paso a paso".
+   PICTURE: la tarjeta de la sesión de hoy y el temporizador grande son la imagen.
+   COLOUR and TYPE: coral de minibanda dominante, azul tinta de apoyo, amarillo de acento; Archivo 800 + Inter.
+   LAYOUT: una columna de móvil (máx. 640px), cabecera coral a todo lo ancho, pestañas abajo de la cabecera. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf8,#12131c);--card:light-dark(#ffffff,#1c1e2b);--ink:light-dark(#1b1d33,#eef0f8);--soft:light-dark(#5d6078,#a4a8bf);
+--line:light-dark(#e7e4df,#2d3042);--coral:#ff5a4e;--coralInk:light-dark(#d93a2f,#ff7d72);--blue:light-dark(#1d2b64,#9fb2ff);--yellow:#ffc93c;--ok:light-dark(#1f8a5b,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--coral);color:#fff;position:relative;overflow:hidden;padding:22px 0 18px}
+header svg{position:absolute;right:-30px;top:-20px;width:220px;opacity:.28;pointer-events:none}
+header h1{font-size:clamp(32px,8vw,44px);font-weight:800}
+header p{margin:6px 0 14px;font-weight:500;opacity:.95}
+.weeks{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.weeks span{font-size:14px;font-weight:600;margin-right:4px}
+.wk{min-width:40px;height:44px;border-radius:22px;padding:0;background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+.wk[aria-pressed=true]{background:#fff;color:var(--coralInk)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:14px 4px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;min-height:48px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+main{padding:18px 0 60px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.day{border:1px solid var(--line);border-radius:12px;padding:6px 2px;background:var(--card);min-height:64px;font-size:13px;line-height:1.2;text-align:center}
+.day .n{display:block;font-family:Archivo;font-weight:800;font-size:19px}.day.rest{opacity:.7}
+.day.today{background:light-dark(#fff1ef,#2a1f26)}.day.today small{color:var(--coralInk);font-weight:700}
+.day b{display:block;font-size:13px;color:var(--soft)}.day small{color:var(--soft)}
+.day[aria-pressed=true]{border:2px solid var(--coral)}
+.day.done .n::after{content:" ✓";color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.hero{border:0;background:var(--blue);color:light-dark(#fff,#12131c);padding:22px}
+.hero h2{font-size:clamp(30px,7vw,40px);font-weight:800}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16)}
+.pill.y{background:var(--yellow);color:#1b1d33}
+.hero ol{margin:14px 0 18px;padding-left:22px}.hero li{margin:2px 0}
+.cta{display:block;width:100%;min-height:56px;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:18px}
+.cta.ghost{background:transparent;border:2px solid currentColor;color:inherit;font-size:16px;min-height:48px}
+.muted{color:var(--soft);font-size:15px}
+.vid{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 10px;border-radius:99px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;vertical-align:1px}
+.vid:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hero .vid{background:var(--yellow);color:#1b1d33}
+.vid.lg{font-size:16px;padding:10px 16px;margin:4px 0 0}
+.note{border-left:4px solid var(--yellow);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0;font-size:15px}
+h3{font-size:22px;margin:22px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+tr.now td{background:light-dark(#fff1ef,#2a1f26)}
+.grid6{display:grid;grid-template-columns:5.5em repeat(4,minmax(0,1fr));gap:4px;font-size:14px;align-items:center}
+.grid6 .c{height:36px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:700}
+.grid6 .c.ok{background:var(--ok);color:#fff}
+ul.tips{padding-left:20px}ul.tips li{margin:8px 0}
+/* Modo guiado */
+#guide{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+#guide.on{display:flex}
+.gtop{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.gtop .x{width:44px;height:44px;border-radius:22px;font-size:22px;background:var(--card);border:1px solid var(--line)}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--coral);transition:width .3s}
+.gbody{flex:1;overflow-y:auto;padding:20px 0 24px}
+.gbody h2{font-size:clamp(28px,7vw,38px);font-weight:800;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0;font-size:16px}.kv dt{color:var(--soft)}.kv dd{margin:0;font-weight:600}
+.sets{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.set{width:56px;height:56px;border-radius:28px;border:3px solid var(--coral);font-weight:800;font-family:Archivo;font-size:20px;color:var(--coralInk)}
+.set.done{background:var(--coral);color:#fff}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.checks input{width:24px;height:24px;margin-top:1px;accent-color:var(--coral);flex:none}
+.timer{background:var(--blue);color:light-dark(#fff,#12131c);border-radius:18px;padding:18px;text-align:center;margin:14px 0}
+.timer .lab{font-weight:700;font-size:18px}.timer .t{font-family:Archivo;font-weight:800;font-size:clamp(56px,18vw,88px);line-height:1;margin:6px 0;font-variant-numeric:tabular-nums}
+.timer .nx{font-size:14px;opacity:.8;min-height:1.4em}
+.timer .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.timer .row button{min-height:48px;padding:0 18px;border-radius:12px;background:rgba(255,255,255,.16);font-weight:700}
+.timer .row button.main{background:var(--yellow);color:#1b1d33;min-width:120px}
+.field{display:block;margin-top:16px;font-size:14px;color:var(--soft)}
+.field input{display:block;width:100%;margin-top:6px;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.gnav{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.gnav button{flex:1;min-height:56px;border-radius:14px;font-weight:700;font-size:17px;background:var(--card);border:1px solid var(--line)}
+.gnav button.go{background:var(--coral);color:#fff;border:0;flex:2}
+.gnav button:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:360px){.day small{font-size:11px}}
+.wk.cur{box-shadow:inset 0 0 0 3px var(--yellow)}
+.pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.pick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;position:relative}
+.pick button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.pick button.rec::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+.slabel{display:flex;justify-content:space-between;gap:8px;font-weight:700}.slabel small{font-weight:500;color:var(--soft)}
+.note.warn{border-color:var(--coral)}.note.good{border-color:var(--ok)}
+.music{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:10px;border-radius:14px;border:2px solid currentColor;color:inherit;font-weight:700;text-decoration:none}
+.music small{font-weight:500;opacity:.8}
+.gtop .mus{display:grid;place-items:center;width:auto;padding:0 14px;border-radius:22px;height:44px;background:#1db954;color:#fff;font-weight:700;text-decoration:none;font-size:15px;white-space:nowrap}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.btnrow .cta{flex:1;min-width:200px}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M30 100c0-45 30-70 70-70s70 25 70 70-30 70-70 70-70-25-70-70z" fill="none" stroke="#fff" stroke-width="22"/><path d="M62 100c0-25 16-38 38-38s38 13 38 38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
+<div class="wrap"><h1>Gym Carla</h1><p id="sub">Gomas en casa y carrera, 4 días por semana.</p>
+<div class="weeks" id="weeks"><span>Semana</span></div></div></header>
+<nav class="wrap" role="tablist"><button data-tab="hoy" aria-selected="true">Hoy</button><button data-tab="semana">Semana</button><button data-tab="progreso">Progreso</button><button data-tab="consejos">Consejos</button></nav>
+<main class="wrap" id="main"></main>
+<div id="guide" role="dialog" aria-modal="true" aria-label="Sesión guiada">
+<div class="gtop"><button class="x" id="gx" aria-label="Salir">×</button><div class="bar"><i id="gbar"></i></div><span class="muted" id="gcount"></span><a class="mus" id="gmus" target="_blank" rel="noopener" aria-label="Abrir música en Spotify">♫ Música</a></div>
+<div class="gbody"><div class="wrap" id="gbody"></div></div>
+<div class="gnav"><button id="gprev">Atrás</button><button class="go" id="gnext">Siguiente</button></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('gymcarla:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gymcarla:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const WARM=['Movilidad articular: tobillos, caderas, hombros y cuello, 1 min.','Gato-vaca + rotaciones torácicas a cuatro patas, 8 de cada.','Puente de glúteo con minibanda en las rodillas, 15 reps.','Monster walk lateral con minibanda en los tobillos, 2 × 10 pasos por lado.','Pull-apart con goma larga (abrir los brazos al frente), 15 reps.','Sentadilla con peso corporal + 10 jumping jacks, 2 rondas.'];
+const A=[['Sentadilla con goma larga',4,'12','Larga, pisada bajo los pies y por los hombros','Bajar 3 s, subir rápido'],['Peso muerto rumano con goma',3,'12','Larga, pisada, agarrada con las manos','Cadera atrás, espalda recta'],['Zancada búlgara (pie de atrás en silla)',3,'10 por pierna','Minibanda opcional en rodillas','Rodilla alineada con el pie'],['Hip thrust con minibanda',4,'15','Minibanda sobre rodillas','Pausa 2 s arriba, empujar rodillas afuera'],['Patada de glúteo a cuatro patas',3,'15 por pierna','Minibanda en tobillos o rodillas','Sin arquear la zona lumbar'],['Abducción tumbada de lado (clamshell)',3,'20 por lado','Minibanda sobre rodillas','Lento, la cadera no rueda atrás'],['Elevación de gemelo a una pierna',3,'15 por pierna','Sin goma, en un escalón','Rango completo'],['Plancha lateral',3,'30 s por lado','Sin goma','Cadera alta']];
+const B=[['Remo sentada',4,'12','Larga, rodeando los pies','Codos pegados, juntar escápulas'],['Flexiones (suelo o rodillas apoyadas)',4,'8–12','Larga por la espalda para más carga','Cuerpo en bloque'],['Jalón al pecho de rodillas',3,'12','Larga, anclada arriba en la puerta','Bajar codos hacia las costillas'],['Press de hombros de pie',3,'10','Larga, pisada','Sin arquear la espalda'],['Face pull',3,'15','Larga, anclada a la altura de la cara','Tirar hacia las orejas, codos altos'],['Curl de bíceps + extensión de tríceps (superserie)',3,'12 + 12','Larga','Sin descanso entre los dos'],['Pallof press',3,'10 por lado','Larga, anclada a la altura del pecho','Resistir la rotación'],['Dead bug',3,'10 por lado','Minibanda en los pies, opcional','Zona lumbar pegada al suelo'],['Plancha con toques de hombro',3,'20 toques','Sin goma','Cadera quieta']];
+const C=['Sentadilla con salto controlado (o con minibanda en rodillas)','Remo de pie con goma larga anclada','Paso lateral en media sentadilla con minibanda en tobillos','Flexiones','Puente de glúteo a una pierna (alterna cada vuelta)','Mountain climbers'];
+const STRETCH='Estira 5 min: gemelos, cuádriceps, isquios y flexores de cadera.';
+const VQ={
+'Movilidad articular: tobillos, caderas, hombros y cuello, 1 min.':'movilidad articular calentamiento tobillos caderas hombros cuello',
+'Gato-vaca + rotaciones torácicas a cuatro patas, 8 de cada.':'gato vaca y rotación torácica en cuadrupedia',
+'Puente de glúteo con minibanda en las rodillas, 15 reps.':'puente de glúteo con minibanda',
+'Monster walk lateral con minibanda en los tobillos, 2 × 10 pasos por lado.':'monster walk lateral con minibanda en tobillos',
+'Pull-apart con goma larga (abrir los brazos al frente), 15 reps.':'band pull apart con banda elástica',
+'Sentadilla con peso corporal + 10 jumping jacks, 2 rondas.':'sentadilla con peso corporal técnica',
+'5 min de trote muy suave.':'trote suave calentamiento correr',
+'Sentadilla con goma larga':'sentadilla con banda elástica larga',
+'Peso muerto rumano con goma':'peso muerto rumano con banda elástica',
+'Zancada búlgara (pie de atrás en silla)':'sentadilla búlgara en casa con silla técnica',
+'Hip thrust con minibanda':'hip thrust con minibanda en casa',
+'Patada de glúteo a cuatro patas':'patada de glúteo en cuadrupedia con minibanda',
+'Abducción tumbada de lado (clamshell)':'clamshell almeja con minibanda',
+'Elevación de gemelo a una pierna':'elevación de gemelo a una pierna en escalón',
+'Plancha lateral':'plancha lateral técnica correcta',
+'Remo sentada':'remo sentado con banda elástica',
+'Flexiones (suelo o rodillas apoyadas)':'flexiones con rodillas apoyadas técnica',
+'Jalón al pecho de rodillas':'jalón al pecho con banda elástica de rodillas',
+'Press de hombros de pie':'press de hombros de pie con banda elástica',
+'Face pull':'face pull con banda elástica',
+'Curl de bíceps + extensión de tríceps (superserie)':'curl de bíceps y extensión de tríceps con banda elástica',
+'Pallof press':'pallof press con banda elástica',
+'Dead bug':'dead bug ejercicio técnica',
+'Plancha con toques de hombro':'plancha con toques de hombro técnica',
+'Sentadilla con salto controlado (o con minibanda en rodillas)':'sentadilla con salto técnica aterrizaje',
+'Remo de pie con goma larga anclada':'remo de pie con banda elástica anclada en puerta',
+'Paso lateral en media sentadilla con minibanda en tobillos':'paso lateral en media sentadilla con minibanda',
+'Flexiones':'flexiones técnica correcta principiantes',
+'Puente de glúteo a una pierna (alterna cada vuelta)':'puente de glúteo a una pierna',
+'Mountain climbers':'mountain climbers técnica correcta',
+'progresivos':'progresivos en carrera técnica correr',
+'estirar':'estiramientos después de correr gemelos cuádriceps isquios flexores de cadera'};
+const vurl=k=>'https://www.youtube.com/results?search_query='+encodeURIComponent('cómo hacer '+VQ[k]);
+const vl=(k,c='vid')=>VQ[k]?`<a class="${c}" href="${vurl(k)}" target="_blank" rel="noopener" aria-label="Ver vídeo: ${esc(k)}">▶ ${c.includes('lg')?'Ver vídeo explicativo':'Vídeo'}</a>`:'';
+const SES=[{id:'lun',n:'Fuerza A',sh:'A'},{id:'mie',n:'Carrera suave',sh:'Rodaje'},{id:'vie',n:'Fuerza B',sh:'B'},{id:'finde',n:'Carrera de calidad',sh:'Calidad'}];
+const WD=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],WS=['L','M','X','J','V','S','D'];
+const REC={lun:0,mie:2,vie:4,finde:6};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseD=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtD=d=>`${d.getDate()} ${MES[d.getMonth()]}`;
+const wdToday=()=>(new Date().getDay()+6)%7;
+let start=store.get('start',null);if(!start){start=ymd(monday(today()));store.set('start',start)}
+let plan=Object.assign({},REC,store.get('plan',{}));
+const curWeek=()=>Math.floor(Math.round((monday(today())-parseD(start))/864e5)/7)+1;
+const wkMon=w=>addD(parseD(start),(w-1)*7);
+const sesOn=wd=>SES.find(x=>plan[x.id]===wd);
+let week=Math.min(6,Math.max(1,curWeek())), tab='hoy', sel=null, done=store.get('done',{});
+const MUSIC={str:{q:'workout gym motivación',l:'Música para fuerza'},easy:{q:'running suave',l:'Música para rodaje suave'},series:{q:'running 170 bpm',l:'Música para series (170 bpm)'},tempo:{q:'running 160 bpm',l:'Música para tempo (160 bpm)'}};
+function musicFor(id,w){const k=id==='lun'||id==='vie'?'str':id==='mie'||w===6?'easy':odd(w)?'series':'tempo';const own=store.get('music',{})[k];
+  return{k,l:MUSIC[k].l,href:own&&/^https:\/\/open\.spotify\.com\//.test(own)?own:'https://open.spotify.com/search/'+encodeURIComponent(MUSIC[k].q),own:!!own}}
+function checks(){const out=[],a=plan.lun,b=plan.vie,q=plan.finde,d=Math.abs(a-b);
+  if(d===1||d===6)out.push('Fuerza A y Fuerza B caen en días seguidos: mejor dejar al menos un día entre ellas.');
+  if(sesOn((q+6)%7))out.push(`Antes de la carrera de calidad conviene un día de descanso, y el ${WD[(q+6)%7].toLowerCase()} ya entrenas.`);
+  return out}
+const odd=w=>w%2===1;
+const runMin=w=>w<=2?30:w<=4?38:w===6?30:42;
+const runTxt=w=>w<=2?'30 min':w<=4?'35–40 min':w===6?'30 min':'40–45 min';
+const reps400=w=>w<=2?6:w<=4?7:8, tempoMin=w=>w<=2?15:w<=4?18:20;
+function setsFor(w,i,s){if(w===6)return Math.ceil(s/2);if((w===3||w===4)&&i<2)return s+1;return s}
+function qualityName(w){return w===6?'Rodaje + progresivos (descarga)':odd(w)?'Series cortas':'Tempo'}
+
+function session(id,w){
+  if(id==='lun'||id==='vie'){const ex=id==='lun'?A:B;return{id,kind:'str',title:id==='lun'?'Fuerza A':'Fuerza B',sub:id==='lun'?'Piernas y glúteo':'Tren superior y core',dur:id==='lun'?'40–45 min':'40 min',mat:id==='lun'?'Minibandas + goma larga':'Goma larga + minibanda',
+    list:ex.map((e,i)=>[`${e[0]} · ${setsFor(w,i,e[1])} × ${e[2]}`,e[0]]),ex:ex.map((e,i)=>({n:e[0],s:setsFor(w,i,e[1]),r:e[2],g:e[3],c:e[4]}))}}
+  if(id==='mie')return{id,kind:'easy',title:'Carrera suave',sub:'Rodaje',dur:runTxt(w),mat:'Zapatillas',list:[`Rodaje a ritmo cómodo, ${runTxt(w)}`,['4 progresivos de 80 m hasta un 85 %','progresivos'],[STRETCH.replace('Estira','Estiramiento:'),'estirar']]};
+  const rounds=w===6?2:3;
+  const q=w===6?[`Rodaje suave ${runTxt(w)}`,['4 progresivos de 80 m','progresivos']]:odd(w)?[`10 min suave + ${reps400(w)} × 400 m rápido (90 s de recuperación) + 5 min suave`]:[`10 min suave + ${tempoMin(w)} min a ritmo exigente pero sostenible + 5 min suave`];
+  return{id,kind:'q',title:'Carrera de calidad',sub:qualityName(w)+' + Circuito C',dur:w===6?'30 min + 15 min':'30 min + 20 min',mat:'Ambas gomas',rounds,list:[...q,`Circuito C: 6 ejercicios, ${rounds} vueltas`,['Estiramiento 5 min','estirar']]}
+}
+/* --- Cabecera y pestañas --- */
+function renderWeeks(){const el=$('#weeks'),cw=curWeek();el.innerHTML='<span>Semana</span>'+[1,2,3,4,5,6].map(w=>`<button class="wk${w===cw?' cur':''}" data-w="${w}" aria-pressed="${w===week}" aria-label="Semana ${w}, del ${fmtD(wkMon(w))}${w===cw?', semana actual':''}">${w}</button>`).join('');
+  const m=wkMon(week);$('#sub').textContent=`Semana ${week} de 6 · ${fmtD(m)} – ${fmtD(addD(m,6))}${week===cw?' (esta semana)':''}${week===6?' · descarga':''}`}
+$('#weeks').addEventListener('click',e=>{const b=e.target.closest('.wk');if(!b)return;week=+b.dataset.w;sel=null;renderWeeks();render()});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+const isDone=(w,id)=>!!(done[w]&&done[w][id]);
+
+function render(){const m=$('#main');
+  if(tab==='hoy'){const cw=curWeek(),isCur=week===cw,mon=wkMon(week);
+    if(sel==null)sel=isCur?wdToday():plan.lun;
+    let h='';
+    if(cw>6)h+=`<div class="note warn"><b>Ciclo de 6 semanas terminado.</b> Empieza uno nuevo con gomas más duras desde Progreso.</div>`;
+    h+=`<div class="days">${WD.map((n,i)=>{const x=sesOn(i),dt=addD(mon,i),isT=isCur&&i===wdToday();return`<button class="day${x?'':' rest'}${x&&isDone(week,x.id)?' done':''}${isT?' today':''}" data-d="${i}" aria-pressed="${i===sel}" aria-label="${n} ${fmtD(dt)}: ${x?x.n:'descanso'}"><b>${WS[i]}</b><span class="n">${dt.getDate()}</span><small>${isT?'hoy':x?x.sh:'—'}</small></button>`}).join('')}</div>`;
+    const x=sesOn(sel),dd=addD(mon,sel),isT=isCur&&sel===wdToday(),dlabel=`${isT?'Hoy, ':''}${WD[sel].toLowerCase()} ${fmtD(dd)}`;
+    if(!x){let nx=null;for(let k=1;k<7;k++){const j=(sel+k)%7;if(sesOn(j)){nx=j;break}}
+      h+=`<section class="card"><p class="muted" style="margin:0 0 4px">${esc(dlabel)}</p><h2 style="font-size:32px">Descanso</h2><p>Si te apetece, 10–15 min de movilidad.</p>${nx!=null?`<button class="cta ghost" id="gonext">Ver la siguiente: ${WD[nx].toLowerCase()}, ${esc(sesOn(nx).n)}</button>`:''}</section>`;
+      h+=`<button class="cta ghost" id="edit">Cambiar mis días de entreno</button>`;
+      m.innerHTML=h;const g=$('#gonext');if(g)g.onclick=()=>{sel=nx;render()};
+    } else {const s=session(x.id,week);
+      h+=`<section class="card hero"><p style="margin:0 0 6px;opacity:.85">${esc(dlabel)}</p><h2>${esc(s.title)}</h2><div>${esc(s.sub)}</div><div class="meta"><span class="pill">${esc(s.dur)}</span><span class="pill">${esc(s.mat)}</span>${isDone(week,x.id)?'<span class="pill y">Hecha esta semana</span>':''}</div>
+      <ol>${s.list.map(y=>Array.isArray(y)?`<li>${esc(y[0])}${vl(y[1])}</li>`:`<li>${esc(y)}</li>`).join('')}</ol><button class="cta" id="start">Empezar sesión guiada</button>${(mu=>`<a class="music" href="${esc(mu.href)}" target="_blank" rel="noopener">♫ ${esc(mu.l)} <small>Spotify</small></a>`)(musicFor(x.id,week))}</section>`;
+      if(s.kind==='str')h+=`<p class="muted">Descanso de 45–60 s entre series. Las últimas 2 reps de cada serie deben costar.${week===5?' Esta semana: 4 s en la bajada.':''}${week===3||week===4?' Esta semana: +1 serie en los 2 primeros ejercicios (o goma más dura).':''}</p>`;
+      h+=`<button class="cta ghost" id="edit">Cambiar mis días de entreno</button>`;
+      m.innerHTML=h;$('#start').onclick=()=>startGuide(x.id);}
+    m.querySelector('.days').onclick=e=>{const b=e.target.closest('.day');if(b){sel=+b.dataset.d;render()}};
+    $('#edit').onclick=()=>document.querySelector('nav [data-tab=semana]').click();
+  }
+  else if(tab==='semana'){const mon=wkMon(week),cw=curWeek(),warn=checks();
+    m.innerHTML=`<h3 style="margin-top:0">Mis días de entreno</h3><p class="muted">Elige qué día haces cada sesión. El punto amarillo marca el día recomendado.</p>
+    ${SES.map(x=>`<div class="slabel">${esc(x.n)}<small>${WD[plan[x.id]]}</small></div><div class="pick" data-s="${x.id}">${WS.map((l,i)=>`<button data-i="${i}" class="${REC[x.id]===i?'rec':''}" aria-pressed="${plan[x.id]===i}" aria-label="${esc(x.n)} el ${WD[i].toLowerCase()}${REC[x.id]===i?' (recomendado)':''}">${l}</button>`).join('')}</div>`).join('')}
+    ${warn.length?warn.map(w=>`<div class="note warn">${esc(w)}</div>`).join(''):'<div class="note good">Tu semana cumple las reglas del plan.</div>'}
+    <div class="btnrow"><button class="cta ghost" id="recbtn">Usar los días recomendados</button></div>
+    <h3>Semana ${week}: ${fmtD(mon)} – ${fmtD(addD(mon,6))}</h3><table><thead><tr><th>Día</th><th>Sesión</th><th>Duración</th></tr></thead><tbody>
+    ${WD.map((n,i)=>{const x=sesOn(i),s=x&&session(x.id,week);return`<tr${week===cw&&i===wdToday()?' class="now"':''}><td><b>${n}</b><br><span class="muted">${fmtD(addD(mon,i))}</span></td><td>${s?`${esc(s.title)}<br><span class="muted">${esc(s.sub)}</span>`:'<span class="muted">Descanso o 10–15 min de movilidad</span>'}</td><td>${s?esc(s.dur):'—'}</td></tr>`}).join('')}
+    </tbody></table>
+    <div class="note">Nunca dos días de fuerza seguidos, y la carrera de calidad siempre con al menos un día de descanso antes.</div>
+    <p class="muted">¿Solo 3 días esta semana? Quita el día 4 y alterna cada semana el tipo de carrera del día 2.</p>
+    <h3>Música</h3><p class="muted">Cada sesión tiene un botón que abre Spotify con una búsqueda que encaja. Si Carla tiene sus propias listas, puede pegar aquí el enlace (en Spotify: Compartir → Copiar enlace).</p>
+    ${Object.entries(MUSIC).map(([k,v])=>`<label class="field">${esc(v.l)}<input type="url" data-mk="${k}" value="${esc(store.get('music',{})[k]||'')}" placeholder="https://open.spotify.com/playlist/… (opcional)"></label>`).join('')}<p class="muted" id="mmsg"></p>
+    <label class="field">El ciclo empezó la semana del<input type="date" id="startd" value="${start}"></label>
+    <h3>Calentamiento (8 min, antes de cada sesión)</h3><ol>${WARM.map(x=>`<li>${esc(x)}${vl(x)}</li>`).join('')}</ol><p class="muted">Antes de correr, añade 5 min de trote muy suave al final.</p>`;
+    m.querySelectorAll('.pick').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=el.dataset.s,i=+b.dataset.i,o=sesOn(i);
+      if(o&&o.id!==id)plan[o.id]=plan[id];plan[id]=i;store.set('plan',plan);sel=null;render()});
+    m.querySelectorAll('[data-mk]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),mu=store.get('music',{});
+      if(v&&!/^https:\/\/open\.spotify\.com\//.test(v)){$('#mmsg').textContent='Ese enlace no es de Spotify: debe empezar por https://open.spotify.com/';return}
+      if(v)mu[i.dataset.mk]=v;else delete mu[i.dataset.mk];store.set('music',mu);$('#mmsg').textContent=v?'Lista guardada.':'Vuelve a usar la búsqueda de Spotify.'});
+    $('#recbtn').onclick=()=>{plan=Object.assign({},REC);store.set('plan',plan);sel=null;render()};
+    $('#startd').onchange=e=>{if(!e.target.value)return;start=ymd(monday(parseD(e.target.value)));store.set('start',start);week=Math.min(6,Math.max(1,curWeek()));sel=null;renderWeeks();render()};
+  }
+  else if(tab==='progreso'){
+    const rows=[1,2,3,4,5,6].map(w=>`<b>Sem. ${w}</b>`+SES.map(d=>`<div class="c${isDone(w,d.id)?' ok':''}" aria-label="${d.n} ${isDone(w,d.id)?'hecha':'pendiente'}">${isDone(w,d.id)?'✓':''}</div>`).join('')).join('');
+    const total=[1,2,3,4,5,6].reduce((a,w)=>a+SES.filter(d=>isDone(w,d.id)).length,0);
+    m.innerHTML=`<h3 style="margin-top:0">${total} de 24 sesiones hechas</h3><div class="grid6"><span></span>${SES.map(d=>`<small class="muted">${d.sh}</small>`).join('')}${rows}</div>
+    <h3>Cómo sube la exigencia</h3><table class="stack"><thead><tr><th>Semanas</th><th>Fuerza</th><th>Rodaje</th><th>Calidad</th></tr></thead><tbody>
+    <tr${week<=2?' class="now"':''}><td>1–2</td><td>Series y reps como están</td><td>30 min</td><td>6 × 400 m o 15 min tempo</td></tr>
+    <tr${week===3||week===4?' class="now"':''}><td>3–4</td><td>+1 serie en los 2 primeros ejercicios, o goma más dura</td><td>35–40 min</td><td>7 × 400 m o 18 min tempo</td></tr>
+    <tr${week===5?' class="now"':''}><td>5</td><td>4 s en la fase de bajada</td><td>40–45 min</td><td>8 × 400 m o 20 min tempo</td></tr>
+    <tr${week===6?' class="now"':''}><td>6</td><td>Mitad de series (descarga)</td><td>30 min</td><td>Solo rodaje + progresivos</td></tr></tbody></table>
+    <div class="note">Cuando 15 reps salgan fáciles con buena técnica, pasa a la goma siguiente o acorta la goma larga. Tras la semana 6, empieza otro ciclo con gomas más duras.</div>
+    <button class="cta ghost" id="reset">Empezar un ciclo nuevo esta semana (borrar marcas)</button><p class="muted" id="rmsg"></p><p class="muted">El progreso se guarda solo en este navegador.</p>`;
+    $('#reset').onclick=function(){if(this.dataset.c){done={};store.set('done',done);start=ymd(monday(today()));store.set('start',start);week=1;sel=null;renderWeeks();render()}else{this.dataset.c=1;this.textContent='Toca otra vez para confirmar'}};
+  }
+  else{
+    m.innerHTML=`<h3 style="margin-top:0">Consejos</h3><ul class="tips">
+    <li><b>Minibandas:</b> empieza con la de resistencia media; la ligera para calentar y la fuerte para hip thrust y clamshell.</li>
+    <li><b>Goma larga:</b> revisa que no tenga grietas antes de cada uso y ánclala siempre con la puerta cerrada hacia el lado contrario.</li>
+    <li><b>Piernas cargadas:</b> cambia las series del finde por rodaje suave.</li>
+    <li><b>Dolor articular</b> (no agujetas) que dura más de 2–3 días: para ese ejercicio y consulta con un fisio.</li>
+    <li><b>Apunta</b> cada semana la goma usada y las reps para saber cuándo subir. La app te deja una nota en cada ejercicio.</li>
+    <li><b>Ritmo suave</b> es el que te deja hablar en frases completas.</li></ul>`;
+  }
+}
+
+/* --- Sonido --- */
+let ac=null;
+function beep(f=880,d=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+
+/* --- Temporizador por fases: [{l:'etiqueta', s:segundos|null}] (null = tocar al terminar) --- */
+let T=null;
+function stopTimer(){if(T){clearInterval(T.iv);T=null}}
+function mountTimer(el,seq,{auto=false,onEnd}={}){
+  stopTimer();T={seq,i:0,left:seq[0].s,run:false,iv:null,el,onEnd};
+  const fmt=s=>s==null?'—':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  const draw=()=>{if(!T||T.el!==el)return;const p=T.seq[T.i];const fin=T.i>=T.seq.length;
+    el.innerHTML=`<div class="timer"><div class="lab">${fin?'¡Terminado!':esc(p.l)}</div><div class="t">${fin?'✓':p.s==null?'Ahora':fmt(T.left)}</div>
+    <div class="nx">${!fin&&T.seq[T.i+1]?'Después: '+esc(T.seq[T.i+1].l):''}${!fin&&T.seq.length>1?` · ${T.i+1}/${T.seq.length}`:''}</div>
+    <div class="row">${fin?'<button data-a="again">Repetir</button>':p.s==null?'<button class="main" data-a="next">Hecho</button>':`<button class="main" data-a="tog">${T.run?'Pausa':'Empezar'}</button><button data-a="plus">+15 s</button><button data-a="next">Saltar</button>`}</div></div>`};
+  const advance=()=>{T.i++;if(T.i>=T.seq.length){T.run=false;clearInterval(T.iv);beep(660,.4);T.onEnd&&T.onEnd();draw();return}T.left=T.seq[T.i].s;beep(T.seq[T.i].s==null?520:880);if(T.seq[T.i].s==null){T.run=false;clearInterval(T.iv)}draw()};
+  const tick=()=>{if(!T.run)return;T.left--;if(T.left<=3&&T.left>0)beep(1200,.06);if(T.left<=0)advance();else draw()};
+  const play=()=>{T.run=true;clearInterval(T.iv);T.iv=setInterval(tick,1000)};
+  el.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a||!T)return;
+    if(a==='tog'){T.run?(T.run=false,clearInterval(T.iv)):play()}
+    else if(a==='plus')T.left+=15;
+    else if(a==='next'){advance();if(T&&T.i<T.seq.length&&T.seq[T.i].s!=null)play();return}
+    else if(a==='again'){mountTimer(el,seq,{onEnd});return}
+    draw()};
+  if(auto&&seq[0].s!=null)play();draw();
+}
+
+/* --- Modo guiado --- */
+let G=null;
+function steps(id){const s=session(id,week),w=week,out=[];
+  out.push({t:'Calentamiento',k:'warm',sub:s.kind==='str'?'8 min':'8 min + 5 min de trote muy suave'});
+  if(s.kind==='str')s.ex.forEach(e=>out.push({t:e.n,k:'ex',e}));
+  else if(s.kind==='easy'){out.push({t:'Rodaje suave',k:'run',info:`${runTxt(w)} a ritmo cómodo: puedes hablar en frases completas.`,seq:[{l:'Rodaje suave',s:runMin(w)*60}]});
+    out.push({t:'4 progresivos de 80 m',k:'run',v:'progresivos',info:'Acelera poco a poco hasta un 85 %. Vuelve andando entre cada uno.',seq:[1,2,3,4].map(n=>({l:`Progresivo ${n} de 4`,s:null}))});
+    out.push({t:'Estiramiento',k:'txt',v:'estirar',info:STRETCH});}
+  else{
+    if(w===6){out.push({t:'Rodaje suave',k:'run',info:'Semana de descarga: solo rodaje y progresivos.',seq:[{l:'Rodaje suave',s:30*60}]});out.push({t:'4 progresivos de 80 m',k:'run',v:'progresivos',info:'Acelera poco a poco hasta un 85 %.',seq:[1,2,3,4].map(n=>({l:`Progresivo ${n} de 4`,s:null}))})}
+    else if(odd(w)){const n=reps400(w),seq=[{l:'Calentar trotando suave',s:600}];for(let i=1;i<=n;i++){seq.push({l:`400 m rápido (${i} de ${n})`,s:null});if(i<n)seq.push({l:'Recupera andando o trotando',s:90})}seq.push({l:'Vuelta a la calma suave',s:300});
+      out.push({t:`Series: ${n} × 400 m`,k:'run',info:'Los 400 m van por distancia: toca "Hecho" al terminar cada uno y arranca la recuperación.',seq})}
+    else out.push({t:`Tempo ${tempoMin(w)} min`,k:'run',info:'Ritmo exigente pero sostenible: puedes decir frases cortas, no conversar.',seq:[{l:'Calentar trotando suave',s:600},{l:'Tempo: exigente y sostenible',s:tempoMin(w)*60},{l:'Vuelta a la calma suave',s:300}]});
+    const seq=[];for(let r=1;r<=s.rounds;r++){C.forEach((c,i)=>{seq.push({l:`${c} · vuelta ${r}`,s:40});if(i<C.length-1)seq.push({l:'Cambia de ejercicio',s:20})});if(r<s.rounds)seq.push({l:'Descanso entre vueltas',s:60})}
+    out.push({t:'Circuito C',k:'circ',info:`40 s de trabajo, 20 s de cambio, ${s.rounds} vueltas, 1 min de descanso entre vueltas.`,seq});
+    out.push({t:'Estiramiento',k:'txt',v:'estirar',info:STRETCH});}
+  out.push({t:'¡Sesión terminada!',k:'end'});return out}
+function startGuide(id){$('#gmus').href=musicFor(id,week).href;G={id,st:steps(id),i:0,sets:{}};$('#guide').classList.add('on');document.body.style.overflow='hidden';drawStep()}
+function closeGuide(){stopTimer();$('#guide').classList.remove('on');document.body.style.overflow='';G=null;render()}
+function drawStep(){stopTimer();const st=G.st[G.i],b=$('#gbody');
+  $('#gbar').style.width=(G.i/(G.st.length-1)*100)+'%';$('#gcount').textContent=`${G.i+1}/${G.st.length}`;
+  $('#gprev').disabled=G.i===0;$('#gnext').textContent=G.i===G.st.length-1?'Cerrar':'Siguiente';
+  let h=`<h2>${esc(st.t)}</h2>`;
+  if(st.k==='warm')h+=`<p class="muted">${esc(st.sub)}. Marca cada paso al hacerlo.</p><div class="checks">${WARM.map(x=>`<label><input type="checkbox"><span>${esc(x)}${vl(x)}</span></label>`).join('')}${st.sub.includes('trote')?`<label><input type="checkbox"><span>5 min de trote muy suave.${vl('5 min de trote muy suave.')}</span></label>`:''}</div>`;
+  if(st.k==='ex'){const e=st.e,key=`nota:${e.n}`,notes=store.get(key,{});const k=G.sets[G.i]||0;
+    h+=`<dl class="kv"><dt>Series</dt><dd>${e.s} × ${esc(e.r)}</dd><dt>Goma</dt><dd>${esc(e.g)}</dd><dt>Cómo</dt><dd>${esc(e.c)}${week===5?' · bajada en 4 s':''}</dd></dl>${vl(e.n,'vid lg')}
+    <p class="muted">Toca cada serie al acabarla: empieza el descanso de 60 s.</p><div class="sets">${Array.from({length:e.s},(_,i)=>`<button class="set${i<k?' done':''}" data-s="${i}" aria-label="Serie ${i+1}">${i+1}</button>`).join('')}</div><div id="rest"></div>
+    <label class="field">Nota de esta semana (goma y reps)<input id="note" value="${esc(notes[week]||'')}" placeholder="Ej.: minibanda fuerte, 15 reps fáciles"></label>
+    ${notes[week-1]?`<p class="muted">Semana anterior: ${esc(notes[week-1])}</p>`:''}`}
+  if(st.k==='run'||st.k==='circ'){h+=`<p>${esc(st.info)}</p>${st.v?vl(st.v,'vid lg'):''}<div id="tm"></div>`;if(st.k==='circ')h+=`<ol class="muted">${C.map(c=>`<li>${esc(c)}${vl(c)}</li>`).join('')}</ol>`}
+  if(st.k==='txt')h+=`<p>${esc(st.info)}</p>${st.v?vl(st.v,'vid lg'):''}`;
+  if(st.k==='end')h+=`<p>Buen trabajo, Carla. Queda marcada en la semana ${week}.</p><div class="note">Si algo ha costado poco (15 reps fáciles), apunta subir de goma la próxima vez.</div>`;
+  b.innerHTML=h;b.parentElement.scrollTop=0;
+  if(st.k==='ex'){const e=st.e;b.querySelector('.sets').onclick=ev=>{const x=ev.target.closest('.set');if(!x)return;const i=+x.dataset.s;const k=G.sets[G.i]||0;G.sets[G.i]=i<k?i:i+1;
+      b.querySelectorAll('.set').forEach((s,j)=>s.classList.toggle('done',j<G.sets[G.i]));
+      if(G.sets[G.i]>k&&G.sets[G.i]<e.s)mountTimer($('#rest'),[{l:'Descanso',s:60}],{auto:true});else if(G.sets[G.i]>=e.s){stopTimer();$('#rest').innerHTML='<div class="note"><b>Ejercicio completado.</b> Pasa al siguiente.</div>'}};
+    $('#note').oninput=ev=>{const n=store.get(`nota:${e.n}`,{});n[week]=ev.target.value;store.set(`nota:${e.n}`,n)}}
+  if(st.k==='run'||st.k==='circ')mountTimer($('#tm'),st.seq);
+  if(st.k==='end'){done[week]=done[week]||{};done[week][G.id]=true;store.set('done',done);beep(660,.3)}
+}
+$('#gnext').onclick=()=>{if(G.i>=G.st.length-1)return closeGuide();G.i++;drawStep()};
+$('#gprev').onclick=()=>{if(G.i>0){G.i--;drawStep()}};
+$('#gx').onclick=closeGuide;
+document.addEventListener('keydown',e=>{if(!G)return;if(e.key==='Escape')closeGuide()});
+
+renderWeeks();render();
+}
+</script>
+<script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}</script>
+</body>
+</html>
